@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -7,6 +8,7 @@ pipeline {
                 checkout scm
             }
         }
+
         stage('Build and Test') {
             steps {
                 bat 'mvn clean verify'
@@ -14,6 +16,14 @@ pipeline {
             post {
                 always {
                     junit '**/target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube-Local') {
+                    bat 'mvn sonar:sonar -Dsonar.projectKey=second-assessment'
                 }
             }
         }
